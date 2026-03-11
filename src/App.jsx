@@ -51,6 +51,8 @@ export default function App() {
   const [sortDir, setSortDir] = useState("asc");
   const [expanded, setExpanded] = useState(null);
   const [saveStatus, setSaveStatus] = useState("idle");
+  const [showTags, setShowTags] = useState(null);
+  const [showPattern, setShowPattern] = useState(null);
 
   // Auto-save on data change
   useEffect(() => {
@@ -243,14 +245,21 @@ export default function App() {
                   <tr key={q.id} className={isExp ? "expanded" : ""} onClick={() => setExpanded(isExp ? null : q.id)}>
                     <td className="col-id">{q.id}</td>
                     <td className="col-name">
-                      <a href={`https://leetcode.com/problems/${q.n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}/`}
-                        target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                        {q.n}
-                      </a>
-                      {q.sql && <span className="sql-badge">SQL</span>}
-                      <div className="tags">
-                        {q.t.filter((t) => t !== "SQL").map((t) => <span key={t} className="tag">{t}</span>)}
+                      <div className="name-row">
+                        <a href={`https://leetcode.com/problems/${q.n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}/`}
+                          target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+                          {q.n}
+                        </a>
+                        {q.sql && <span className="sql-badge">SQL</span>}
+                        <button className="hint-btn" title="Show tags" onClick={(e) => { e.stopPropagation(); setShowTags((p) => p === q.id ? null : q.id); }}>
+                          {showTags === q.id ? "▾ Tags" : "▸ Tags"}
+                        </button>
                       </div>
+                      {showTags === q.id && (
+                        <div className="tags">
+                          {q.t.filter((t) => t !== "SQL").map((t) => <span key={t} className="tag">{t}</span>)}
+                        </div>
+                      )}
                       {isExp && (
                         <div className="notes-section" onClick={(e) => e.stopPropagation()}>
                           <textarea placeholder="Notes / approach / edge cases..." value={d.notes} onChange={(e) => updateField(q.id, "notes", e.target.value)} />
@@ -259,7 +268,9 @@ export default function App() {
                       )}
                     </td>
                     <td><span className="diff-badge" style={{ color: DIFF_COLORS[q.d] }}>{q.d}</span></td>
-                    <td className="col-pattern">{q.p}</td>
+                    <td className="col-pattern" onClick={(e) => { e.stopPropagation(); setShowPattern((p) => p === q.id ? null : q.id); }}>
+                      {showPattern === q.id ? <span>{q.p}</span> : <button className="reveal-btn">Reveal</button>}
+                    </td>
                     <td className="col-center" onClick={(e) => { e.stopPropagation(); toggle(q.id); }}>
                       <div className={`checkbox ${d.solved ? "checked" : ""}`}>
                         {d.solved && <span>✓</span>}
